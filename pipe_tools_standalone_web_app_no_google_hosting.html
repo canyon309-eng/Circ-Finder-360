@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pipe Fit‑Up Tools (Standalone)</title>
+  <meta name="description" content="Self‑hosted pull‑tape & pipe‑offset calculators. No Google Sheets required."/>
+  <style>
+    :root{
+      --bg:#0d1117;--ink:#e6edf3;--muted:#a9b7c6;--card:#101826;--line:#1f2a37;--accent:#2bd68a;--accent2:#77a5ff;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial}
+    .wrap{max-width:1100px;margin:0 auto;padding:18px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0 16px;border-bottom:1px solid var(--line)}
+    h1{margin:0;font-size:clamp(22px,4vw,36px)}
+    .muted{color:var(--muted)}
+    .grid{display:grid;grid-template-columns:1.8fr 1fr;gap:16px}
+    @media (max-width: 900px){.grid{grid-template-columns:1fr}}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+    .card h2{margin:0 0 8px;font-size:20px}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    label{font-weight:600}
+    input, select{background:#0f1622;border:1px solid #2a384a;color:var(--ink);border-radius:10px;padding:10px 12px;font:inherit}
+    input[type="number"]{width:140px}
+    .pill{display:inline-block;padding:6px 10px;border:1px solid var(--line);border-radius:999px;font-size:12px;letter-spacing:.3px;text-transform:uppercase;color:#9fb3c9;background:#0b121b}
+    .btn{appearance:none;border:1px solid #2a384a;background:#0e1724;color:var(--ink);padding:10px 12px;border-radius:10px;font-weight:700;cursor:pointer}
+    .btn:hover{border-color:#43556f}
+    .btn.ghost{background:transparent}
+    .table{width:100%;border-collapse:separate;border-spacing:0 6px}
+    .table thead th{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:#cfe0ff;text-align:left;padding:8px 10px}
+    .table .row{display:grid;grid-template-columns:90px 1fr 1.6fr;gap:10px;background:#0e1520;border:1px solid #223145;border-radius:12px;padding:8px 10px;align-items:center}
+    .kpi{display:grid;grid-template-columns:repeat(2,minmax(120px,1fr));gap:10px}
+    .kpi .box{background:#0f1725;border:1px solid #223145;border-radius:12px;padding:10px}
+    .kpi .box b{display:block;font-size:12px;text-transform:uppercase;color:#a9b7c6;margin-bottom:6px}
+    .kpi .val{font-weight:800;font-size:20px}
+    details{background:#0e1520;border:1px solid #223145;border-radius:12px;padding:8px 10px}
+    summary{cursor:pointer;font-weight:700}
+    .foot{margin-top:16px;color:var(--muted);font-size:12px;text-align:center}
+    code{background:#0b121b;padding:2px 6px;border-radius:6px;color:#d1e0ff}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Pipe Fit‑Up Tools</h1>
+        <div class="muted">Self‑hosted • Pull‑tape calculator (0–360°) • Degree quick lookup • Pipe offset</div>
+      </div>
+      <div class="pill">No Google hosting</div>
+    </header>
+
+    <div class="grid">
+      <main class="card">
+        <h2>Pull‑Tape Calculator</h2>
+        <div class="row" style="gap:14px;margin:6px 0 12px">
+          <label for="circ">Circumference (in)</label>
+          <input id="circ" type="number" inputmode="decimal" step="0.001" value="245.25" />
+          <label for="denom">Fraction denom</label>
+          <select id="denom">
+            <option value="16" selected>1/16</option>
+            <option value="8">1/8</option>
+          </select>
+          <label for="qd">Quick degree</label>
+          <select id="qd"></select>
+          <button class="btn" id="scrollTo">Go</button>
+        </div>
+
+        <div class="kpi" style="margin-bottom:10px">
+          <div class="box"><b>Degree</b><div class="val" id="kDeg">0°</div></div>
+          <div class="box"><b>Run (in)</b><div class="val" id="kRun">0.00</div></div>
+          <div class="box"><b>Pull‑Tape</b><div class="val" id="kTape">0′ 0″</div></div>
+          <div class="box"><b>Feet‑In‑Frac</b><div class="val" id="kTape2">—</div></div>
+        </div>
+
+        <div id="blocks" class="grid" style="gap:10px"></div>
+      </main>
+
+      <aside class="card">
+        <h2>Pipe Offset</h2>
+        <div class="row" style="margin:6px 0 10px">
+          <label for="cA">Circ A (in)</label>
+          <input id="cA" type="number" inputmode="decimal" step="0.001" value="100" />
+        </div>
+        <div class="row" style="margin:0 0 10px">
+          <label for="cB">Circ B (in)</label>
+          <input id="cB" type="number" inputmode="decimal" step="0.001" value="110" />
+        </div>
+
+        <div class="kpi">
+          <div class="box"><b>Dia A (in)</b><div class="val" id="dA">0.00</div></div>
+          <div class="box"><b>Dia B (in)</b><div class="val" id="dB">0.00</div></div>
+          <div class="box"><b>Diff (in)</b><div class="val" id="dDiff">0.00</div></div>
+          <div class="box"><b>Offset / side</b><div class="val" id="dOff">0.00</div></div>
+          <div class="box"><b>Offset (frac)</b><div class="val" id="dOffF">—</div></div>
+        </div>
+
+        <details style="margin-top:12px"><summary>What is offset?</summary>
+          <p class="muted">Offset per side = (|DiaA − DiaB|) ÷ 2. Diameters are computed from circumference ÷ π.</p>
+        </details>
+      </aside>
+    </div>
+
+    <div class="foot">© <span id="year"></span> Pipe Fit‑Up Tools • Drop this single file on any host.</div>
+  </div>
+
+  <script>
+    // ===== Utilities =====
+    const clamp = (n,min,max)=>Math.max(min,Math.min(max,n));
+    const round = (n, p=2)=>Math.round(n*10**p)/10**p;
+
+    function fracInches(decIn, denom){
+      // returns {feet, inches, fracText}
+      const feet = Math.floor(decIn/12);
+      const rem = decIn - feet*12;
+      let inches = Math.floor(rem);
+      let n = Math.round((rem - inches) * denom);
+      if(n === denom){ inches += 1; n = 0; }
+      if(inches === 12){ // carry to feet
+        inches = 0; 
+        return {feet: feet+1, inches: 0, fracText: ""};
+      }
+      const map16 = ["","1/16","1/8","3/16","1/4","5/16","3/8","7/16","1/2","9/16","5/8","11/16","3/4","13/16","7/8","15/16"]; 
+      const map8  = ["","1/8","1/4","3/8","1/2","5/8","3/4","7/8"]; 
+      const txt = denom===16 ? map16[n] || "" : map8[n] || "";
+      return {feet, inches, fracText: txt};
+    }
+
+    function pullTapeString(decIn, denom){
+      const {feet,inches,fracText} = fracInches(decIn, denom);
+      return `${feet}′ ${inches}″ ${fracText}`.trim();
+    }
+
+    function mixedFraction(decIn, denom){
+      const inches = Math.floor(decIn);
+      let n = Math.round((decIn - inches) * denom);
+      if(n === denom){ return (inches+1).toString(); }
+      const map16 = ["","1/16","1/8","3/16","1/4","5/16","3/8","7/16","1/2","9/16","5/8","11/16","3/4","13/16","7/8","15/16"]; 
+      const map8  = ["","1/8","1/4","3/8","1/2","5/8","3/4","7/8"]; 
+      const frac = (denom===16?map16[n]:map8[n]) || "";
+      return inches === 0 ? (frac||"0") : (frac? `${inches} ${frac}` : `${inches}`);
+    }
+
+    // ===== Elements =====
+    const circ = document.getElementById('circ');
+    const denomSel = document.getElementById('denom');
+    const qd = document.getElementById('qd');
+    const scrollToBtn = document.getElementById('scrollTo');
+
+    const kDeg = document.getElementById('kDeg');
+    const kRun = document.getElementById('kRun');
+    const kTape = document.getElementById('kTape');
+    const kTape2 = document.getElementById('kTape2');
+
+    const blocks = document.getElementById('blocks');
+
+    const cA = document.getElementById('cA');
+    const cB = document.getElementById('cB');
+    const dA = document.getElementById('dA');
+    const dB = document.getElementById('dB');
+    const dDiff = document.getElementById('dDiff');
+    const dOff = document.getElementById('dOff');
+    const dOffF = document.getElementById('dOffF');
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Populate degree dropdown 0..360
+    for(let i=0;i<=360;i++){ const o=document.createElement('option'); o.value=i; o.textContent=i+'°'; qd.appendChild(o);} 
+
+    // Build 8 blocks of 45° each with rows Degree | Run | PullTape
+    function renderBlocks(){
+      blocks.innerHTML = '';
+      const denom = parseInt(denomSel.value,10);
+      const C = parseFloat(circ.value||0);
+
+      const ranges = [[0,45],[46,90],[91,135],[136,180],[181,225],[226,270],[271,315],[316,360]];
+      ranges.forEach(([s,e],bi)=>{
+        const section = document.createElement('section');
+        section.className='card';
+        const title = document.createElement('div');
+        title.className='row';
+        title.innerHTML = `<h3 style="margin:0">Block: ${s}° – ${e}°</h3>`;
+        section.appendChild(title);
+
+        const tbody = document.createElement('div');
+        tbody.className='grid';
+        for(let deg=s; deg<=e; deg++){
+          const run = (C*deg)/360;
+          const row = document.createElement('div');
+          row.className='row';
+          row.style.background = 'transparent';
+          row.innerHTML = `
+            <div class="row" style="flex:1;justify-content:space-between;gap:10px">
+              <div class="pill" style="min-width:70px;text-align:center">${deg}°</div>
+              <div style="flex:1">Run: <b>${round(run,2).toFixed(2)}</b> in</div>
+              <div style="flex:1">Pull‑Tape: <b>${pullTapeString(run,denom)}</b></div>
+            </div>`;
+          row.id = `deg-${deg}`;
+          tbody.appendChild(row);
+        }
+
+        section.appendChild(tbody);
+        blocks.appendChild(section);
+      });
+    }
+
+    function updateQuick(){
+      const denom = parseInt(denomSel.value,10);
+      const deg = parseInt(qd.value||0,10);
+      const C = parseFloat(circ.value||0);
+      const run = (C*deg)/360;
+      kDeg.textContent = `${deg}°`;
+      kRun.textContent = round(run,2).toFixed(2);
+      kTape.textContent = pullTapeString(run,denom);
+      kTape2.textContent = pullTapeString(run,denom);
+    }
+
+    function updateOffset(){
+      const denom = parseInt(denomSel.value,10);
+      const A = parseFloat(cA.value||0);
+      const B = parseFloat(cB.value||0);
+      const d1 = A/Math.PI; const d2 = B/Math.PI;
+      const diff = Math.abs(d1-d2);
+      const off = diff/2;
+      dA.textContent = round(d1,2).toFixed(2);
+      dB.textContent = round(d2,2).toFixed(2);
+      dDiff.textContent = round(diff,2).toFixed(2);
+      dOff.textContent = round(off,2).toFixed(2);
+      dOffF.textContent = mixedFraction(off, denom);
+    }
+
+    // Events
+    circ.addEventListener('input', ()=>{ renderBlocks(); updateQuick(); });
+    denomSel.addEventListener('change', ()=>{ renderBlocks(); updateQuick(); updateOffset(); });
+    qd.addEventListener('change', updateQuick);
+    scrollToBtn.addEventListener('click', ()=>{
+      const id = `deg-${qd.value}`; const el = document.getElementById(id); if(el) el.scrollIntoView({behavior:'smooth', block:'center'});
+    });
+    cA.addEventListener('input', updateOffset);
+    cB.addEventListener('input', updateOffset);
+
+    // Init
+    renderBlocks();
+    qd.value = '0';
+    updateQuick();
+    updateOffset();
+  </script>
+</body>
+</html>
